@@ -1,0 +1,8 @@
+class Solution {
+    public int lengthOfLastWord(String s) {
+        s = s.trim(); // remove trailing and leading spaces
+        int index = s.lastIndexOf(" "); // find last space
+        String lastWord = s.substring(index + 1); // from after the last space
+        return lastWord.length();
+    }
+}
