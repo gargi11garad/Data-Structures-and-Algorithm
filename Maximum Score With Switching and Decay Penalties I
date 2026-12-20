@@ -1,0 +1,45 @@
+import java.util.Arrays;
+
+class Solution {
+    public long maxScore(int[][] events, int[][] transitionCost, int[] decay) {
+        int n = events.length;
+        long INF = Long.MIN_VALUE / 4;
+        long[][] dp = new long[3][n + 1];
+        for (int s = 0; s < 3; s++) {
+            Arrays.fill(dp[s], INF);
+            dp[s][1] = events[0][s];
+        }
+        for (int i = 1; i < n; i++) {
+            long[] best = new long[3];
+            for (int s = 0; s < 3; s++) {
+                best[s] = INF;
+                for (int r = 1; r <= i; r++)
+                    best[s] = Math.max(best[s], dp[s][r]);
+
+            }
+            long[][] next = new long[3][n + 1];
+            for (int s = 0; s < 3; s++)
+                Arrays.fill(next[s], INF);
+            for (int s = 0; s < 3; s++){
+            for (int p = 0; p < 3; p++) {
+                if (p != s && best[p] > INF / 2) {
+                    next[s][1] = Math.max(next[s][1], best[p] - transitionCost[p][s] + events[i][s]);
+                }
+            }
+            for (int r = 1; r <= i; r++) {
+                if (dp[s][r] > INF / 2) {
+                    next[s][r + 1] = Math.max(next[s][r + 1], dp[s][r] + events[i][s] - (long) decay[s] * r);
+                }
+            }
+        }
+        dp = next;
+    }
+
+    long ans = INF;
+    for(int s = 0;s<3;s++)
+    {
+        for (int r = 1; r <= n; r++)
+            ans = Math.max(ans, dp[s][r]);
+    }
+return ans;
+}}
