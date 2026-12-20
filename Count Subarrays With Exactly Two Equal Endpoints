@@ -1,0 +1,15 @@
+class Solution {
+    public int countSubarrays(int[] nums) {
+        Set<Integer> seen = new HashSet<>();
+        int ans = 0;
+        for(int x:nums){
+            if(seen.contains(x)){
+                ans++;
+            }
+            else{
+                seen.add(x);
+            }
+        }
+        return ans;
+    }
+}
