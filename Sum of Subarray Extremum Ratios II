@@ -1,0 +1,74 @@
+class Solution {
+    private int[] nums;
+    private double ans;
+    private int[] sufMax, sufMin, preMax, preMin;
+    private double[] prefRatio, prefMax, prefInvMin;
+    public double extremumRatioSum(int[] nums) {
+       this.nums = nums;
+        int n = nums.length;
+        sufMax = new int[n];
+        sufMin = new int[n];
+        preMax = new int[n];
+        preMin = new int[n];
+        prefRatio = new double[n + 1];
+        prefMax = new double[n + 1];
+        prefInvMin = new double[n + 1];
+        solve(0, n - 1);
+        return ans; 
+    }
+ private void solve(int l, int r) {
+        if (l == r) {
+            ans += 1.0;
+            return;
+        }
+        int m = (l + r) >>> 1;
+        solve(l, m);
+        solve(m + 1, r);
+
+        int lenL = m - l + 1;
+        int lenR = r - m;
+
+        sufMax[0] = nums[m];
+        sufMin[0] = nums[m];
+        for (int i = 1; i < lenL; i++) {
+            int v = nums[m - i];
+            sufMax[i] = Math.max(sufMax[i - 1], v);
+            sufMin[i] = Math.min(sufMin[i - 1], v);
+        }
+
+        preMax[0] = nums[m + 1];
+        preMin[0] = nums[m + 1];
+        prefRatio[0] = 0;
+        prefMax[0] = 0;
+        prefInvMin[0] = 0;
+        for (int j = 0; j < lenR; j++) {
+            if (j > 0) {
+                int v = nums[m + 1 + j];
+                preMax[j] = Math.max(preMax[j - 1], v);
+                preMin[j] = Math.min(preMin[j - 1], v);
+            }
+            prefRatio[j + 1] = prefRatio[j] + (double) preMax[j] / preMin[j];
+            prefMax[j + 1] = prefMax[j] + preMax[j];
+            prefInvMin[j + 1] = prefInvMin[j] + 1.0 / preMin[j];
+        }
+
+        int p1 = 0, p2 = 0;
+        for (int i = 0; i < lenL; i++) {
+            int mx = sufMax[i];
+            int mn = sufMin[i];
+            while (p1 < lenR && preMax[p1] <= mx) p1++;
+            while (p2 < lenR && preMin[p2] >= mn) p2++;
+
+            int a = Math.min(p1, p2);
+            int b = Math.max(p1, p2);
+
+            ans += (double) a * mx / mn;
+            if (p1 < p2) {
+                ans += (prefMax[p2] - prefMax[p1]) / mn;
+            } else if (p2 < p1) {
+                ans += mx * (prefInvMin[p1] - prefInvMin[p2]);
+            }
+            ans += prefRatio[lenR] - prefRatio[b];
+        }
+    }
+}
